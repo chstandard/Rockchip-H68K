@@ -462,34 +462,27 @@ done
 
 
 ###############################################################################
-# 9. SmartDNS Rust Makefile 修复
+# 9. SmartDNS 来源保障（使用官方源，规避 rust-package.mk 缺失）
 ###############################################################################
 
 echo
 echo "========================================"
-echo "修复 SmartDNS Rust Makefile"
+echo "SmartDNS 来源保障"
 echo "========================================"
 
-if [ -f package/myapp/smartdns/package/openwrt/Makefile ]; then
+# OpenWrt main 已移除 feeds/packages/lang/rust/rust-package.mk，
+# 而 pymumu/openwrt-smartdns 的 Makefile 无条件 include 该文件导致编译失败。
+# DIY1 已停止 clone 该仓库；此处做兜底：若仍存在独立源码且缺少 rust-package.mk，
+# 则移除它并强制使用官方 feeds/packages/net/smartdns（48.5，无 Rust 依赖）。
+if [ -d package/myapp/smartdns ] && [ ! -f feeds/packages/lang/rust/rust-package.mk ]; then
 
-    sed -i \
-        's@include ../../lang/rust/rust-package.mk@include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk@g' \
-        package/myapp/smartdns/package/openwrt/Makefile
-
-    echo "已修复: package/myapp/smartdns/package/openwrt/Makefile"
-
-fi
-
-
-if [ -f package/myapp/smartdns/Makefile ]; then
-
-    sed -i \
-        's@include ../../lang/rust/rust-package.mk@include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk@g' \
-        package/myapp/smartdns/Makefile
-
-    echo "已修复: package/myapp/smartdns/Makefile"
+    echo "移除不兼容的 package/myapp/smartdns，改用官方源 smartdns"
+    rm -rf package/myapp/smartdns
+    ./scripts/feeds install -f smartdns
 
 fi
+
+echo "SmartDNS 来源: $(readlink -f package/feeds/packages/smartdns/Makefile 2>/dev/null || echo official)"
 
 
 ###############################################################################

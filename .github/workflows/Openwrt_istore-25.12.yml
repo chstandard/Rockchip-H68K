@@ -5,7 +5,7 @@ permissions: write-all
 on:
   workflow_dispatch:
   schedule:
-    - cron: "16 02 * * *"
+    - cron: "16 2 1,15 * *"
 
 env:
   OPENWRT_NAME: Openwrt

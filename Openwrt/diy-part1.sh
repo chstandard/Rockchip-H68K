@@ -20,12 +20,11 @@ git clone -b master --depth 1 \
 https://github.com/immortalwrt/homeproxy.git \
 homeproxy
 
-# SmartDNS 核心（官方 OpenWrt 软件包）
-# 上游核心源码：https://github.com/pymumu/smartdns
-# OpenWrt 软件包：https://github.com/pymumu/openwrt-smartdns
-git clone -b master --depth 1 \
-https://github.com/pymumu/openwrt-smartdns.git \
-smartdns
+# SmartDNS 核心：直接使用 OpenWrt 官方 feeds/packages/net/smartdns（当前为 48.5）
+# 说明：pymumu/openwrt-smartdns master 无条件 include
+# $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk，而 OpenWrt main 已移除该文件，
+# 导致 make 阶段报 "rust-package.mk: No such file or directory"。官方源同为 48.5
+# 且不依赖 rust-package.mk，故不再单独 clone 到 package/myapp/smartdns。
 
 # SmartDNS LuCI 管理界面
 git clone -b master --depth 1 \
